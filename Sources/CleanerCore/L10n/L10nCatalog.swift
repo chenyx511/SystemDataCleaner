@@ -318,6 +318,115 @@ enum L10nCatalog {
         add("clean.uninstalled", all("已卸载 %@，残余文件已尝试清理", "Uninstalled %@; attempted leftover cleanup", "%@ をアンインストールし、残骸の削除を試行", "%@ deinstalliert; Restbereinigung versucht", "%@ désinstallé ; nettoyage des résidus tenté", "%@ 제거됨. 잔여 정리 시도", "%@ desinstalado; se intentó limpiar restos"))
         add("clean.deferred", all("%@：操作已执行，空间可能稍后释放", "%@: done; space may free later", "%@：完了。空き容量は後で反映される場合があります", "%@: erledigt; Speicher ggf. später frei", "%@ : terminé ; l’espace peut se libérer plus tard", "%@: 완료. 공간은 나중에 반영될 수 있음", "%@: listo; el espacio puede liberarse después"))
         add("clean.no_app_path", all("找不到应用路径", "App path not found", "アプリのパスが見つかりません", "App-Pfad nicht gefunden", "Chemin de l’app introuvable", "앱 경로를 찾을 수 없음", "No se encontró la ruta de la app"))
+        add("clean.trash_pending", all(
+            "应用已移入废纸篓。清空废纸篓后才会真正释放这部分空间。",
+            "The app was moved to Trash. Empty Trash to actually reclaim that space.",
+            "アプリはゴミ箱へ移動しました。容量を空けるにはゴミ箱を空にしてください。",
+            "Die App liegt im Papierkorb. Erst nach dem Leeren wird Speicher frei.",
+            "L’app est dans la Corbeille. Videz-la pour libérer réellement l’espace.",
+            "앱이 휴지통으로 이동했습니다. 공간을 확보하려면 휴지통을 비우세요.",
+            "La app se movió a la Papelera. Vacíala para liberar ese espacio."
+        ))
+        add("clean.admin_failed", all(
+            "需要管理员权限才能删除该系统路径",
+            "Administrator permission is required to delete this system path",
+            "このシステムパスの削除には管理者権限が必要です",
+            "Zum Löschen dieses Systempfads sind Administratorrechte nötig",
+            "Des droits administrateur sont requis pour supprimer ce chemin système",
+            "이 시스템 경로를 삭제하려면 관리자 권한이 필요합니다",
+            "Se necesitan permisos de administrador para borrar esta ruta del sistema"
+        ))
+        add("scan.system_data_note", all(
+            "「系统数据」不只包含可删缓存。本机常见大户包括：模拟器 dyld 缓存、Cursor 等应用的数据库/聊天记录、微信文件、Android SDK、Homebrew，以及系统保护目录。能清的会标成安全/谨慎；用户数据和系统文件不会被当成垃圾默认删除。",
+            "System Data is not only junk caches. Typical large items include simulator dyld caches, app databases/chat files, Android SDKs, Homebrew, and protected system folders. Cleanable items are marked Safe/Caution; user data and system files are not deleted by default.",
+            "「システムデータ」は削除可能なキャッシュだけではありません。シミュレータの dyld キャッシュ、アプリのDB/チャット、Android SDK、Homebrew、保護されたシステム領域などが含まれます。削除できる項目は安全/注意で表示し、ユーザーデータやシステムファイルは既定では削除しません。",
+            "„Systemdaten“ sind nicht nur löschbare Caches. Große Posten sind oft Simulator-dyld-Caches, App-Datenbanken/Chats, Android-SDKs, Homebrew und geschützte Systemordner. Bereinigbares ist als Sicher/Vorsicht markiert; Benutzer- und Systemdaten werden nicht standardmäßig gelöscht.",
+            "Les « Données système » ne sont pas que des caches. On y trouve souvent les caches dyld du simulateur, bases/chats d’apps, SDK Android, Homebrew et dossiers système protégés. Les éléments nettoyables sont marqués Sûr/Prudence ; les données utilisateur et système ne sont pas supprimées par défaut.",
+            "“시스템 데이터”는 삭제 가능한 캐시만이 아닙니다. 시뮬레이터 dyld 캐시, 앱 DB/채팅, Android SDK, Homebrew, 보호된 시스템 폴더가 포함됩니다. 정리 가능 항목은 안전/주의로 표시되며, 사용자 데이터와 시스템 파일은 기본 삭제되지 않습니다.",
+            "“Datos del sistema” no son solo cachés. Suele incluir cachés dyld del simulador, bases/chats de apps, SDK de Android, Homebrew y carpetas protegidas. Lo limpiable se marca Seguro/Precaución; no se borran por defecto datos de usuario ni del sistema."
+        ))
+        add("scan.sim_dyld", all(
+            "Xcode 模拟器 dyld 共享缓存，常被计入系统数据；删除后首次启动模拟器会重建，可能需要管理员密码",
+            "Xcode simulator dyld shared cache, often counted as System Data; rebuilt on next simulator launch and may need an admin password",
+            "Xcodeシミュレータの dyld 共有キャッシュ。システムデータに計上されがちで、次回起動時に再生成されます。管理者パスワードが必要な場合があります",
+            "Gemeinsamer dyld-Cache des Xcode-Simulators, oft als Systemdaten gezählt; wird beim nächsten Start neu erzeugt und kann ein Admin-Passwort erfordern",
+            "Cache dyld partagé du simulateur Xcode, souvent classé en Données système ; reconstruit au prochain lancement, mot de passe admin parfois requis",
+            "Xcode 시뮬레이터 dyld 공유 캐시. 시스템 데이터로 잡히는 경우가 많고, 다음 실행 시 재생성되며 관리자 암호가 필요할 수 있습니다",
+            "Caché dyld compartida del simulador de Xcode, a menudo contada como Datos del sistema; se regenera al abrir el simulador y puede pedir contraseña de admin"
+        ))
+        add("scan.editor_cache", all(
+            "编辑器界面缓存与日志，可安全删除",
+            "Editor UI caches and logs; safe to delete",
+            "エディタのUIキャッシュとログ。安全に削除できます",
+            "Editor-UI-Caches und Protokolle; sicher löschbar",
+            "Caches d’interface et journaux de l’éditeur ; suppression sûre",
+            "편집기 UI 캐시와 로그. 안전하게 삭제 가능",
+            "Cachés de interfaz y registros del editor; seguro borrar"
+        ))
+        add("scan.editor_db", all(
+            "编辑器状态数据库异常膨胀。删除前请先退出该应用；会丢失本地聊天/界面状态",
+            "Editor state database is unusually large. Quit the app first; local chats/UI state will be lost",
+            "エディタ状態DBが異常に肥大化しています。削除前にアプリを終了してください。ローカルのチャット/UI状態が失われます",
+            "Editor-Zustandsdatenbank ist ungewöhnlich groß. App vorher beenden; lokale Chats/UI-Zustand gehen verloren",
+            "La base d’état de l’éditeur est anormalement volumineuse. Quittez l’app d’abord ; chats/état local seront perdus",
+            "편집기 상태 DB가 비정상적으로 큽니다. 삭제 전 앱을 종료하세요. 로컬 채팅/UI 상태가 사라집니다",
+            "La base de estado del editor es anormalmente grande. Cierra la app antes; se perderán chats/estado local"
+        ))
+        add("scan.editor_db_backup", all(
+            "编辑器数据库备份文件，确认不需要恢复后可删",
+            "Editor database backup; delete only if you do not need to restore it",
+            "エディタDBのバックアップ。復元が不要な場合のみ削除",
+            "Sicherung der Editor-Datenbank; nur löschen, wenn keine Wiederherstellung nötig ist",
+            "Sauvegarde de la base de l’éditeur ; supprimer seulement si aucune restauration n’est nécessaire",
+            "편집기 DB 백업. 복원이 필요 없을 때만 삭제",
+            "Copia de la base del editor; bórrala solo si no necesitas restaurarla"
+        ))
+        add("item.system_caches", all("系统级缓存 /Library/Caches", "System caches /Library/Caches", "システムキャッシュ /Library/Caches", "Systemcaches /Library/Caches", "Caches système /Library/Caches", "시스템 캐시 /Library/Caches", "Cachés del sistema /Library/Caches"))
+        add("item.named_cache", all("%@ 缓存", "%@ cache", "%@ のキャッシュ", "%@-Cache", "Cache %@", "%@ 캐시", "Caché de %@"))
+        add("item.small_sandbox_caches", all("较小的沙盒缓存", "Smaller sandbox caches", "小さなサンドボックスキャッシュ", "Kleinere Sandbox-Caches", "Caches sandbox plus petits", "작은 샌드박스 캐시", "Cachés sandbox pequeños"))
+        add("item.npm", all("npm 包缓存", "npm cache", "npm キャッシュ", "npm-Cache", "Cache npm", "npm 캐시", "Caché de npm"))
+        add("item.pnpm", all("pnpm store", "pnpm store", "pnpm store", "pnpm store", "pnpm store", "pnpm store", "almacén pnpm"))
+        add("item.yarn", all("Yarn 缓存", "Yarn cache", "Yarn キャッシュ", "Yarn-Cache", "Cache Yarn", "Yarn 캐시", "Caché de Yarn"))
+        add("item.gradle", all("Gradle 缓存", "Gradle cache", "Gradle キャッシュ", "Gradle-Cache", "Cache Gradle", "Gradle 캐시", "Caché de Gradle"))
+        add("item.cargo", all("Cargo registry 缓存", "Cargo registry cache", "Cargo registry キャッシュ", "Cargo-Registry-Cache", "Cache du registre Cargo", "Cargo registry 캐시", "Caché del registro Cargo"))
+        add("item.pub", all("Dart/Flutter pub 缓存", "Dart/Flutter pub cache", "Dart/Flutter pub キャッシュ", "Dart/Flutter-pub-Cache", "Cache pub Dart/Flutter", "Dart/Flutter pub 캐시", "Caché pub de Dart/Flutter"))
+        add("item.brew", all("Homebrew 缓存", "Homebrew cache", "Homebrew キャッシュ", "Homebrew-Cache", "Cache Homebrew", "Homebrew 캐시", "Caché de Homebrew"))
+        add("item.cocoapods", all("CocoaPods 缓存", "CocoaPods cache", "CocoaPods キャッシュ", "CocoaPods-Cache", "Cache CocoaPods", "CocoaPods 캐시", "Caché de CocoaPods"))
+        add("item.swiftpm", all("SwiftPM 缓存", "SwiftPM cache", "SwiftPM キャッシュ", "SwiftPM-Cache", "Cache SwiftPM", "SwiftPM 캐시", "Caché de SwiftPM"))
+        add("item.pip", all("pip 缓存", "pip cache", "pip キャッシュ", "pip-Cache", "Cache pip", "pip 캐시", "Caché de pip"))
+        add("item.ollama", all("Ollama 模型与数据", "Ollama models and data", "Ollama モデルとデータ", "Ollama-Modelle und Daten", "Modèles et données Ollama", "Ollama 모델 및 데이터", "Modelos y datos de Ollama"))
+        add("item.lmstudio", all("LM Studio 模型", "LM Studio models", "LM Studio モデル", "LM-Studio-Modelle", "Modèles LM Studio", "LM Studio 모델", "Modelos de LM Studio"))
+        add("item.huggingface", all("Hugging Face 模型缓存", "Hugging Face model cache", "Hugging Face モデルキャッシュ", "Hugging-Face-Modellcache", "Cache de modèles Hugging Face", "Hugging Face 모델 캐시", "Caché de modelos Hugging Face"))
+        add("item.modelscope", all("ModelScope 缓存", "ModelScope cache", "ModelScope キャッシュ", "ModelScope-Cache", "Cache ModelScope", "ModelScope 캐시", "Caché de ModelScope"))
+        add("item.colima", all("Colima 虚拟机数据", "Colima VM data", "Colima 仮想マシンデータ", "Colima-VM-Daten", "Données VM Colima", "Colima VM 데이터", "Datos de VM Colima"))
+        add("item.docker_home", all("Docker 配置与数据", "Docker config and data", "Docker 設定とデータ", "Docker-Konfiguration und Daten", "Config et données Docker", "Docker 구성 및 데이터", "Configuración y datos de Docker"))
+        add("item.orbstack", all("OrbStack 数据", "OrbStack data", "OrbStack データ", "OrbStack-Daten", "Données OrbStack", "OrbStack 데이터", "Datos de OrbStack"))
+        add("item.docker_raw", all("Docker Desktop 磁盘镜像", "Docker Desktop disk image", "Docker Desktop ディスクイメージ", "Docker-Desktop-Disk-Image", "Image disque Docker Desktop", "Docker Desktop 디스크 이미지", "Imagen de disco de Docker Desktop"))
+        add("item.sandbox_data", all("%@ 沙盒数据", "%@ sandbox data", "%@ のサンドボックスデータ", "%@-Sandbox-Daten", "Données sandbox %@", "%@ 샌드박스 데이터", "Datos sandbox de %@"))
+        add("item.app_data", all("%@ 应用数据", "%@ app data", "%@ のアプリデータ", "%@-App-Daten", "Données d’app %@", "%@ 앱 데이터", "Datos de app %@"))
+        add("item.temp", all("临时文件", "Temporary files", "一時ファイル", "Temporäre Dateien", "Fichiers temporaires", "임시 파일", "Archivos temporales"))
+        add("item.var_folders", all("系统临时目录 /var/folders", "System temp /var/folders", "システム一時領域 /var/folders", "System-Temp /var/folders", "Temp système /var/folders", "시스템 임시 /var/folders", "Temp del sistema /var/folders"))
+        add("item.sim_cache", all("模拟器缓存", "Simulator caches", "シミュレータキャッシュ", "Simulator-Caches", "Caches du simulateur", "시뮬레이터 캐시", "Cachés del simulador"))
+        add("item.sim_unavailable", all("不可用模拟器数据", "Unavailable simulator data", "利用不可シミュレータデータ", "Nicht verfügbare Simulatordaten", "Données de simulateur indisponibles", "사용 불가 시뮬레이터 데이터", "Datos de simulador no disponibles"))
+        add("item.sim_dyld", all("系统模拟器 dyld 缓存", "System simulator dyld cache", "システムシミュレータ dyld キャッシュ", "System-Simulator-dyld-Cache", "Cache dyld du simulateur système", "시스템 시뮬레이터 dyld 캐시", "Caché dyld del simulador del sistema"))
+        add("item.android_sdk", all("Android SDK", "Android SDK", "Android SDK", "Android SDK", "SDK Android", "Android SDK", "SDK de Android"))
+        add("item.android_home", all("Android 用户数据 (.android)", "Android user data (.android)", "Android ユーザーデータ (.android)", "Android-Benutzerdaten (.android)", "Données utilisateur Android (.android)", "Android 사용자 데이터 (.android)", "Datos de usuario Android (.android)"))
+        add("item.rustup", all("Rustup 工具链", "Rustup toolchain", "Rustup ツールチェーン", "Rustup-Toolchain", "Toolchain Rustup", "Rustup 툴체인", "Toolchain de Rustup"))
+        add("item.editor_cache", all("%@ 缓存与日志", "%@ caches and logs", "%@ のキャッシュとログ", "%@-Caches und Protokolle", "Caches et journaux %@", "%@ 캐시 및 로그", "Cachés y registros de %@"))
+        add("item.editor_db", all("%@ 状态数据库", "%@ state database", "%@ の状態データベース", "%@-Zustandsdatenbank", "Base d’état %@", "%@ 상태 데이터베이스", "Base de estado de %@"))
+        add("item.editor_db_backup", all("%@ 数据库备份", "%@ database backup", "%@ のデータベースバックアップ", "%@-Datenbanksicherung", "Sauvegarde de base %@", "%@ 데이터베이스 백업", "Copia de base de %@"))
+        add("item.leftover", all("%@ 残余", "%@ leftovers", "%@ の残骸", "%@-Reste", "Résidus %@", "%@ 잔여물", "Restos de %@"))
+        add("item.snapshots", all("本地 Time Machine 快照", "Local Time Machine snapshots", "ローカル Time Machine スナップショット", "Lokale Time-Machine-Snapshots", "Instantanés Time Machine locaux", "로컬 Time Machine 스냅샷", "Instantáneas locales de Time Machine"))
+        add("item.ios_backup", all("iOS 本地备份", "Local iOS backups", "iOS ローカルバックアップ", "Lokale iOS-Backups", "Sauvegardes iOS locales", "iOS 로컬 백업", "Copias locales de iOS"))
+        add("item.trash", all("废纸篓", "Trash", "ゴミ箱", "Papierkorb", "Corbeille", "휴지통", "Papelera"))
+        add("item.shared", all("Shared · %@", "Shared · %@", "Shared · %@", "Shared · %@", "Shared · %@", "Shared · %@", "Shared · %@"))
+        add("item.vm", all("虚拟内存 / 休眠文件", "Virtual memory / sleep image", "仮想メモリ / スリープイメージ", "Virtueller Speicher / Ruhezustand", "Mémoire virtuelle / image de veille", "가상 메모리 / 잠자기 이미지", "Memoria virtual / imagen de reposo"))
+        add("item.purgeable", all("系统可清除空间（估算）", "Purgeable space (estimate)", "消去可能領域（推定）", "Freigebbarer Speicher (Schätzung)", "Espace purgable (estimation)", "제거 가능 공간(추정)", "Espacio liberable (estimado)"))
+        add("item.other_user", all("其他用户：%@", "Other user: %@", "他のユーザー：%@", "Anderer Benutzer: %@", "Autre utilisateur : %@", "다른 사용자: %@", "Otro usuario: %@"))
+        add("detail.user_caches", all("位置：~/Library/Caches", "Location: ~/Library/Caches", "場所：~/Library/Caches", "Ort: ~/Library/Caches", "Emplacement : ~/Library/Caches", "위치: ~/Library/Caches", "Ubicación: ~/Library/Caches"))
+        add("detail.user_logs", all("位置：~/Library/Logs", "Location: ~/Library/Logs", "場所：~/Library/Logs", "Ort: ~/Library/Logs", "Emplacement : ~/Library/Logs", "위치: ~/Library/Logs", "Ubicación: ~/Library/Logs"))
+        add("detail.snapshots", all("使用 tmutil deletelocalsnapshots /", "Uses tmutil deletelocalsnapshots /", "tmutil deletelocalsnapshots / を使用", "Verwendet tmutil deletelocalsnapshots /", "Utilise tmutil deletelocalsnapshots /", "tmutil deletelocalsnapshots / 사용", "Usa tmutil deletelocalsnapshots /"))
+        add("detail.purgeable", all("来自卷容量 API", "From volume capacity APIs", "ボリューム容量 API より", "Aus Volume-Kapazitäts-APIs", "Issu des API de capacité du volume", "볼륨 용량 API에서", "Desde las API de capacidad del volumen"))
 
         // overwrite small_merge with correct Chinese
         add("scan.small_merge", all(

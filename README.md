@@ -4,6 +4,10 @@ Native macOS SwiftUI utility that helps reclaim space commonly counted as **Syst
 
 [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
+## What’s new
+
+See [CHANGELOG.md](CHANGELOG.md). Latest: simulator dyld cache scan, Cursor/VS Code bloated database detection, safer leftover matching, and more accurate freed-space reporting.
+
 ## Features
 
 - Scan caches, package-manager caches, AI models, developer files, containers/VMs, Application Support, sandbox data, local snapshots, Trash, and more

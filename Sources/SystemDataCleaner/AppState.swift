@@ -19,6 +19,7 @@ final class AppState: ObservableObject {
     @Published var disk = DiskSummary(totalBytes: 0, availableBytes: 0, importantAvailableBytes: 0)
     @Published var warnings: [String] = []
     @Published var gapNote: String?
+    @Published var systemDataNote: String?
     @Published var statusText = L10n.t("status.ready")
     @Published var lastResult: CleanResult?
     @Published var showConfirm = false
@@ -73,6 +74,7 @@ final class AppState: ObservableObject {
                 self.disk = report.disk
                 self.warnings = report.warnings
                 self.gapNote = report.gapNote
+                self.systemDataNote = report.systemDataNote
                 self.selection = Set(report.items.filter(\.defaultSelected).map(\.id))
                 self.phase = .ready
                 let total = report.items.filter(\.isCleanable).reduce(Int64(0)) { $0 + $1.bytes }
@@ -136,6 +138,7 @@ final class AppState: ObservableObject {
                 self.disk = report.disk
                 self.warnings = report.warnings
                 self.gapNote = report.gapNote
+                self.systemDataNote = report.systemDataNote
                 self.selection = Set(report.items.filter(\.defaultSelected).map(\.id))
                 self.phase = .finished
                 self.statusText = L10n.t("status.freed", ByteFormat.string(result.freedBytes))

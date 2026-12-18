@@ -192,12 +192,20 @@ public struct ScanReport: Sendable {
     public var disk: DiskSummary
     public var warnings: [String]
     public var gapNote: String?
+    public var systemDataNote: String?
 
-    public init(items: [CleanupItem], disk: DiskSummary, warnings: [String], gapNote: String? = nil) {
+    public init(
+        items: [CleanupItem],
+        disk: DiskSummary,
+        warnings: [String],
+        gapNote: String? = nil,
+        systemDataNote: String? = nil
+    ) {
         self.items = items
         self.disk = disk
         self.warnings = warnings
         self.gapNote = gapNote
+        self.systemDataNote = systemDataNote
     }
 }
 

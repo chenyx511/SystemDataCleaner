@@ -4,6 +4,10 @@ Native macOS-SwiftUI-App zum Freigeben von Speicher, der in den Systemeinstellun
 
 [English](README.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
+## Änderungen
+
+Siehe [CHANGELOG.de.md](CHANGELOG.de.md). Neu: Simulator-dyld-Cache, Erkennung übergroßer Cursor-/VS-Code-Datenbanken, sicherere Rest-Erkennung und genauere Freigabeanzeige.
+
 ## Funktionen
 
 - Scan von Caches, Paketmanager-Caches, KI-Modellen, Entwicklerdateien, Containern/VMs, Application Support, Sandbox-Daten, Snapshots, Papierkorb u. a.

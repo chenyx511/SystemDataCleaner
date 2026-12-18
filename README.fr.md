@@ -4,6 +4,10 @@ Utilitaire natif macOS (SwiftUI) pour récupérer de l’espace souvent classé 
 
 [English](README.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
+## Nouveautés
+
+Voir [CHANGELOG.fr.md](CHANGELOG.fr.md). Cette version : cache dyld du simulateur, détection des bases Cursor/VS Code trop volumineuses, détection des résidus plus sûre et espace libéré plus exact.
+
 ## Fonctionnalités
 
 - Analyse des caches, gestionnaires de paquets, modèles IA, fichiers développeur, conteneurs/VM, Application Support, bac à sable, instantanés, Corbeille, etc.

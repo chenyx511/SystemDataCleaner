@@ -4,6 +4,10 @@
 
 [English](README.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
+## 업데이트 내역
+
+자세한 내용은 [CHANGELOG.ko.md](CHANGELOG.ko.md). 이번 변경: 시뮬레이터 dyld 캐시 스캔, Cursor/VS Code 비대 DB 탐지, 더 안전한 잔여물 매칭, 더 정확한 확보 용량 표시.
+
 ## 기능
 
 - 캐시, 패키지 관리자 캐시, AI 모델, 개발자 파일, 컨테이너/VM, Application Support, 샌드박스, 스냅샷, 휴지통 등 스캔

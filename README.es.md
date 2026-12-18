@@ -4,6 +4,10 @@ Utilidad nativa de macOS (SwiftUI) para recuperar espacio que suele aparecer com
 
 [English](README.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [한국어](README.ko.md)
 
+## Novedades
+
+Consulta [CHANGELOG.es.md](CHANGELOG.es.md). Esta versión: caché dyld del simulador, detección de bases Cursor/VS Code demasiado grandes, restos más seguros y espacio liberado más exacto.
+
 ## Funciones
 
 - Escanea cachés, gestores de paquetes, modelos de IA, archivos de desarrollo, contenedores/VM, Application Support, sandbox, instantáneas, Papelera, etc.

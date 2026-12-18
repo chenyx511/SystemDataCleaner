@@ -57,6 +57,15 @@ struct OverviewView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
+                if let systemDataNote = state.systemDataNote {
+                    Text(systemDataNote)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+
                 if let gapNote = state.gapNote {
                     Text(gapNote)
                         .font(.caption)

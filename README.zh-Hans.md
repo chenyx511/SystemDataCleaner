@@ -4,6 +4,10 @@
 
 [English](README.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
+## 更新说明
+
+详见 [CHANGELOG.zh-Hans.md](CHANGELOG.zh-Hans.md)。本次包括：模拟器 dyld 缓存扫描、Cursor/VS Code 膨胀数据库识别、更安全的残余匹配，以及更准确的已释放空间统计。
+
 ## 功能
 
 - 扫描缓存、包管理器缓存、AI 模型、开发者文件、容器/虚拟机、Application Support、沙盒数据、本地快照、废纸篓等

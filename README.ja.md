@@ -4,6 +4,10 @@ macOS の「システム設定 → 一般 → ストレージ」で **システ�
 
 [English](README.md) · [简体中文](README.zh-Hans.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
+## 更新履歴
+
+詳細は [CHANGELOG.ja.md](CHANGELOG.ja.md)。今回：シミュレータ dyld キャッシュ、Cursor/VS Code の肥大化DB検出、より安全な残骸判定、解放容量の正確な表示。
+
 ## 機能
 
 - キャッシュ、パッケージマネージャ、AIモデル、開発者ファイル、コンテナ/VM、Application Support、サンドボックス、スナップショット、ゴミ箱などをスキャン

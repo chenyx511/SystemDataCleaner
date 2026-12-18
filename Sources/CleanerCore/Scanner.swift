@@ -16,11 +16,12 @@ public struct Scanner: Sendable {
         var items: [CleanupItem] = []
         var warnings: [String] = []
 
+        items += scanPackageTools()
+        items += scanAIModels()
+        items += scanEditorCaches()
         items += scanUserCaches(warnings: &warnings)
         items += scanDotCaches()
         items += scanSystemCaches(warnings: &warnings)
-        items += scanPackageTools()
-        items += scanAIModels()
         items += scanVirtualization()
         items += scanContainerCaches(warnings: &warnings)
         items += scanLargeContainers()
@@ -33,18 +34,20 @@ public struct Scanner: Sendable {
         items += scanTrash()
         items += scanReferences(warnings: &warnings)
 
-        items = items
+        items = deduplicated(items)
             .filter { $0.bytes > 0 || $0.kind == .localSnapshots || $0.kind == .unavailableSimulators }
             .sorted { $0.bytes > $1.bytes }
 
         let cleanable = items.filter(\.isCleanable).reduce(Int64(0)) { $0 + $1.bytes }
         let gapNote = L10n.t("scan.gap_note", ByteFormat.string(cleanable))
+        let systemDataNote = L10n.t("scan.system_data_note")
 
         return ScanReport(
             items: items,
             disk: DiskInfo.summary(),
             warnings: warnings,
-            gapNote: gapNote
+            gapNote: gapNote,
+            systemDataNote: systemDataNote
         )
     }
 
@@ -58,7 +61,7 @@ public struct Scanner: Sendable {
             risk: .safe,
             kind: .directoryContents,
             summary: L10n.t("scan.user_cache"),
-            detail: "位置：~/Library/Caches",
+            detail: L10n.t("detail.user_caches"),
             defaultSelected: true,
             warnings: &warnings
         )
@@ -73,7 +76,8 @@ public struct Scanner: Sendable {
         for entry in Du.children(of: root, in: listing) where entry.bytes > 0 {
             let url = URL(fileURLWithPath: entry.path)
             let name = url.lastPathComponent
-            let safe = ["huggingface", "uv", "pip", "torch", "puppeteer", "prisma", "yarn", "composer", "mesa_shader_cache"].contains(name)
+            if ["huggingface", "modelscope"].contains(name) { continue }
+            let safe = ["uv", "pip", "torch", "puppeteer", "prisma", "yarn", "composer", "mesa_shader_cache"].contains(name)
             items.append(
                 CleanupItem(
                     id: "dotcache-\(name)",
@@ -103,7 +107,7 @@ public struct Scanner: Sendable {
         return [
             CleanupItem(
                 id: "system-caches",
-                name: "系统级缓存 /Library/Caches",
+                name: L10n.t("item.system_caches"),
                 summary: L10n.t("scan.system_caches"),
                 detail: "/Library/Caches",
                 section: .caches,
@@ -136,7 +140,7 @@ public struct Scanner: Sendable {
                 results.append(
                     CleanupItem(
                         id: "container-cache-\(folder)",
-                        name: "\(name) 缓存",
+                        name: L10n.t("item.named_cache", name),
                         summary: L10n.t("scan.container_cache"),
                         detail: cache.path.replacingOccurrences(of: home.path, with: "~"),
                         section: .caches,
@@ -159,7 +163,7 @@ public struct Scanner: Sendable {
             results.append(
                 CleanupItem(
                     id: "container-cache-bundle",
-                    name: "较小的沙盒缓存",
+                    name: L10n.t("item.small_sandbox_caches"),
                     summary: L10n.t("scan.small_container_caches", ByteFormat.string(ScanTuning.bundleThreshold)),
                     detail: L10n.t("scan.bundle_count", small.count),
                     section: .caches,
@@ -181,16 +185,16 @@ public struct Scanner: Sendable {
 
     private func scanPackageTools() -> [CleanupItem] {
         let specs: [(String, String, String, Risk, Bool)] = [
-            ("npm-cache", ".npm", "npm 包缓存", .safe, true),
-            ("pnpm-store", ".pnpm-store", "pnpm store", .safe, true),
-            ("yarn-cache", ".yarn/cache", "Yarn 缓存", .safe, true),
-            ("gradle-cache", ".gradle/caches", "Gradle 缓存", .safe, true),
-            ("cargo-registry", ".cargo/registry/cache", "Cargo registry 缓存", .safe, true),
-            ("pub-cache", ".pub-cache", "Dart/Flutter pub 缓存", .caution, false),
-            ("brew-cache", "Library/Caches/Homebrew", "Homebrew 缓存", .safe, true),
-            ("cocoapods-cache", "Library/Caches/CocoaPods", "CocoaPods 缓存", .safe, true),
-            ("swiftpm-cache", "Library/Caches/org.swift.swiftpm", "SwiftPM 缓存", .safe, true),
-            ("pip-cache", "Library/Caches/pip", "pip 缓存", .safe, true)
+            ("npm-cache", ".npm", L10n.t("item.npm"), .safe, true),
+            ("pnpm-store", ".pnpm-store", L10n.t("item.pnpm"), .safe, true),
+            ("yarn-cache", ".yarn/cache", L10n.t("item.yarn"), .safe, true),
+            ("gradle-cache", ".gradle/caches", L10n.t("item.gradle"), .safe, true),
+            ("cargo-registry", ".cargo/registry/cache", L10n.t("item.cargo"), .safe, true),
+            ("pub-cache", ".pub-cache", L10n.t("item.pub"), .caution, false),
+            ("brew-cache", "Library/Caches/Homebrew", L10n.t("item.brew"), .safe, true),
+            ("cocoapods-cache", "Library/Caches/CocoaPods", L10n.t("item.cocoapods"), .safe, true),
+            ("swiftpm-cache", "Library/Caches/org.swift.swiftpm", L10n.t("item.swiftpm"), .safe, true),
+            ("pip-cache", "Library/Caches/pip", L10n.t("item.pip"), .safe, true)
         ]
 
         var items: [CleanupItem] = []
@@ -219,10 +223,10 @@ public struct Scanner: Sendable {
 
     private func scanAIModels() -> [CleanupItem] {
         let specs: [(String, String, String, Risk)] = [
-            ("ollama-models", ".ollama", "Ollama 模型与数据", .caution),
-            ("lmstudio-models", ".lmstudio/models", "LM Studio 模型", .caution),
-            ("huggingface-hub", ".cache/huggingface", "Hugging Face 模型缓存", .safe),
-            ("modelscope", ".cache/modelscope", "ModelScope 缓存", .safe)
+            ("ollama-models", ".ollama", L10n.t("item.ollama"), .caution),
+            ("lmstudio-models", ".lmstudio/models", L10n.t("item.lmstudio"), .caution),
+            ("huggingface-hub", ".cache/huggingface", L10n.t("item.huggingface"), .safe),
+            ("modelscope", ".cache/modelscope", L10n.t("item.modelscope"), .safe)
         ]
         var items: [CleanupItem] = []
         for (id, relative, title, risk) in specs {
@@ -252,9 +256,9 @@ public struct Scanner: Sendable {
     private func scanVirtualization() -> [CleanupItem] {
         var items: [CleanupItem] = []
         let specs: [(String, String, String)] = [
-            ("colima", ".colima", "Colima 虚拟机数据"),
-            ("docker-home", ".docker", "Docker 配置与数据"),
-            ("orbstack", ".orbstack", "OrbStack 数据")
+            ("colima", ".colima", L10n.t("item.colima")),
+            ("docker-home", ".docker", L10n.t("item.docker_home")),
+            ("orbstack", ".orbstack", L10n.t("item.orbstack"))
         ]
         for (id, relative, title) in specs {
             let url = home.appendingPathComponent(relative, isDirectory: true)
@@ -282,7 +286,7 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "docker-raw",
-                    name: "Docker Desktop 磁盘镜像",
+                    name: L10n.t("item.docker_raw"),
                     summary: L10n.t("scan.docker_raw"),
                     detail: dockerRaw.path.replacingOccurrences(of: home.path, with: "~"),
                     section: .virtualization,
@@ -312,7 +316,7 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "container-data-\(folder)",
-                    name: "\(name) 沙盒数据",
+                    name: L10n.t("item.sandbox_data", name),
                     summary: L10n.t("scan.container_data"),
                     detail: url.path.replacingOccurrences(of: home.path, with: "~"),
                     section: .containers,
@@ -334,14 +338,16 @@ public struct Scanner: Sendable {
         let listing = Du.listing(of: root, depth: 1)
         var items: [CleanupItem] = []
         let skipPrefixes = ["com.apple.", "Apple", "iCloud", "CallHistory", "Knowledge", "CloudDocs"]
+        let splitEditors: Set<String> = ["Cursor", "Code"]
         for entry in Du.children(of: root, in: listing) where entry.bytes >= ScanTuning.largeAppDataThreshold {
             let url = URL(fileURLWithPath: entry.path)
             let folder = url.lastPathComponent
             if skipPrefixes.contains(where: { folder.hasPrefix($0) || folder == $0 }) { continue }
+            if splitEditors.contains(folder) { continue }
             items.append(
                 CleanupItem(
                     id: "appsupport-\(folder)",
-                    name: "\(folder) 应用数据",
+                    name: L10n.t("item.app_data", folder),
                     summary: L10n.t("scan.app_support"),
                     detail: url.path.replacingOccurrences(of: home.path, with: "~"),
                     section: .appData,
@@ -367,7 +373,7 @@ public struct Scanner: Sendable {
             risk: .safe,
             kind: .directoryContents,
             summary: L10n.t("scan.user_logs"),
-            detail: "位置：~/Library/Logs",
+            detail: L10n.t("detail.user_logs"),
             defaultSelected: true,
             warnings: &warnings,
             idPrefix: "logs"
@@ -377,7 +383,7 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "tmpdir",
-                    name: "临时文件",
+                    name: L10n.t("item.temp"),
                     summary: L10n.t("scan.temp"),
                     detail: tmpDir.path,
                     section: .logsAndTemp,
@@ -396,7 +402,7 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "var-folders",
-                    name: "系统临时目录 /var/folders",
+                    name: L10n.t("item.var_folders"),
                     summary: L10n.t("scan.var_folders"),
                     detail: "/private/var/folders",
                     section: .logsAndTemp,
@@ -481,7 +487,7 @@ public struct Scanner: Sendable {
                 items.append(
                     CleanupItem(
                         id: "simulator-caches",
-                        name: "模拟器缓存",
+                        name: L10n.t("item.sim_cache"),
                         summary: L10n.t("scan.sim_cache"),
                         detail: "~/Library/Developer/CoreSimulator/Caches",
                         section: .developer,
@@ -498,7 +504,7 @@ public struct Scanner: Sendable {
                 items.append(
                     CleanupItem(
                         id: "simulator-unavailable",
-                        name: "不可用模拟器数据",
+                        name: L10n.t("item.sim_unavailable"),
                         summary: L10n.t("scan.sim_unavailable"),
                         detail: "~/Library/Developer/CoreSimulator/Devices",
                         section: .developer,
@@ -518,7 +524,7 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "android-sdk",
-                    name: "Android SDK",
+                    name: L10n.t("item.android_sdk"),
                     summary: L10n.t("scan.android_sdk"),
                     detail: "~/Library/Android/sdk",
                     section: .developer,
@@ -536,7 +542,7 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "android-home",
-                    name: "Android 用户数据 (.android)",
+                    name: L10n.t("item.android_home"),
                     summary: L10n.t("scan.android_home"),
                     detail: "~/.android",
                     section: .developer,
@@ -554,7 +560,7 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "rustup",
-                    name: "Rustup 工具链",
+                    name: L10n.t("item.rustup"),
                     summary: L10n.t("scan.rustup"),
                     detail: "~/.rustup",
                     section: .developer,
@@ -567,7 +573,110 @@ public struct Scanner: Sendable {
             )
         }
 
+        let systemSimCaches = URL(fileURLWithPath: "/Library/Developer/CoreSimulator/Caches", isDirectory: true)
+        if FileOps.exists(systemSimCaches), let bytes = Du.size(of: systemSimCaches), bytes > ScanTuning.bundleThreshold {
+            items.append(
+                CleanupItem(
+                    id: "system-simulator-dyld-cache",
+                    name: L10n.t("item.sim_dyld"),
+                    summary: L10n.t("scan.sim_dyld"),
+                    detail: "/Library/Developer/CoreSimulator/Caches",
+                    section: .developer,
+                    risk: .caution,
+                    kind: .directoryContents,
+                    urls: [systemSimCaches],
+                    bytes: bytes,
+                    defaultSelected: false,
+                    symbolOverride: "internaldrive"
+                )
+            )
+        }
+
         _ = warnings
+        return items
+    }
+
+    // MARK: - Editor caches / bloated databases
+
+    private func scanEditorCaches() -> [CleanupItem] {
+        var items: [CleanupItem] = []
+        let editors: [(String, String)] = [
+            ("Cursor", "Library/Application Support/Cursor"),
+            ("Code", "Library/Application Support/Code")
+        ]
+        let cacheFolders = [
+            "Cache", "Code Cache", "GPUCache", "CachedData", "CachedExtensionVSIXs",
+            "CachedProfilesData", "DawnGraphiteCache", "DawnWebGPUCache", "logs"
+        ]
+
+        for (appName, relative) in editors {
+            let root = home.appendingPathComponent(relative, isDirectory: true)
+            guard FileOps.exists(root) else { continue }
+
+            var cacheURLs: [URL] = []
+            var cacheBytes: Int64 = 0
+            var breakdown: [BreakdownLine] = []
+            for folder in cacheFolders {
+                let url = root.appendingPathComponent(folder, isDirectory: true)
+                guard FileOps.exists(url), let bytes = Du.size(of: url), bytes > 0 else { continue }
+                cacheURLs.append(url)
+                cacheBytes += bytes
+                breakdown.append(BreakdownLine(id: url.path, name: folder, bytes: bytes))
+            }
+            if cacheBytes > 0 {
+                items.append(
+                    CleanupItem(
+                        id: "editor-cache-\(appName)",
+                        name: L10n.t("item.editor_cache", appName),
+                        summary: L10n.t("scan.editor_cache"),
+                        detail: "~/\(relative)",
+                        section: .caches,
+                        risk: .safe,
+                        kind: .directoryContents,
+                        urls: cacheURLs,
+                        bytes: cacheBytes,
+                        defaultSelected: cacheBytes >= 20 * 1024 * 1024,
+                        breakdown: breakdown.sorted { $0.bytes > $1.bytes }
+                    )
+                )
+            }
+
+            let db = root.appendingPathComponent("User/globalStorage/state.vscdb")
+            if FileOps.exists(db), let bytes = Du.size(of: db), bytes >= 1024 * 1024 * 1024 {
+                items.append(
+                    CleanupItem(
+                        id: "editor-db-\(appName)",
+                        name: L10n.t("item.editor_db", appName),
+                        summary: L10n.t("scan.editor_db"),
+                        detail: db.path.replacingOccurrences(of: home.path, with: "~"),
+                        section: .appData,
+                        risk: .caution,
+                        kind: .removeItems,
+                        urls: [db],
+                        bytes: bytes,
+                        defaultSelected: false
+                    )
+                )
+            }
+
+            let backup = root.appendingPathComponent("User/globalStorage/state.vscdb.backup")
+            if FileOps.exists(backup), let bytes = Du.size(of: backup), bytes > 20 * 1024 * 1024 {
+                items.append(
+                    CleanupItem(
+                        id: "editor-db-backup-\(appName)",
+                        name: L10n.t("item.editor_db_backup", appName),
+                        summary: L10n.t("scan.editor_db_backup"),
+                        detail: backup.path.replacingOccurrences(of: home.path, with: "~"),
+                        section: .appData,
+                        risk: .caution,
+                        kind: .removeItems,
+                        urls: [backup],
+                        bytes: bytes,
+                        defaultSelected: false
+                    )
+                )
+            }
+        }
         return items
     }
 
@@ -606,7 +715,7 @@ public struct Scanner: Sendable {
                 summary = L10n.t("scan.app_uninstall")
             }
             return CleanupItem(
-                id: "app-\(app.url.lastPathComponent)",
+                id: "app-\(standardized(app.url))",
                 name: app.name,
                 summary: summary,
                 detail: app.url.path,
@@ -642,7 +751,7 @@ public struct Scanner: Sendable {
 
             return CleanupItem(
                 id: "leftover-\(orphan.bundleID ?? orphan.name)",
-                name: "\(orphan.name) 残余",
+                name: L10n.t("item.leftover", orphan.name),
                 summary: L10n.t("scan.leftover"),
                 detail: orphan.urls.map { $0.path.replacingOccurrences(of: home.path, with: "~") }.joined(separator: "\n"),
                 section: .leftovers,
@@ -666,9 +775,9 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "local-snapshots",
-                    name: "本地 Time Machine 快照",
+                    name: L10n.t("item.snapshots"),
                     summary: L10n.t("scan.snapshots"),
-                    detail: "使用 tmutil deletelocalsnapshots /",
+                    detail: L10n.t("detail.snapshots"),
                     section: .backups,
                     risk: .caution,
                     kind: .localSnapshots,
@@ -689,7 +798,7 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "ios-backups",
-                    name: "iOS 本地备份",
+                    name: L10n.t("item.ios_backup"),
                     summary: L10n.t("scan.ios_backup"),
                     detail: "~/Library/Application Support/MobileSync/Backup",
                     section: .backups,
@@ -711,7 +820,7 @@ public struct Scanner: Sendable {
         return [
             CleanupItem(
                 id: "trash",
-                name: "废纸篓",
+                name: L10n.t("item.trash"),
                 summary: L10n.t("scan.trash"),
                 detail: "~/.Trash",
                 section: .trash,
@@ -735,7 +844,7 @@ public struct Scanner: Sendable {
                 items.append(
                     CleanupItem(
                         id: "shared-\(url.lastPathComponent)",
-                        name: "Shared · \(url.lastPathComponent)",
+                        name: L10n.t("item.shared", url.lastPathComponent),
                         summary: L10n.t("scan.shared"),
                         detail: url.path,
                         section: .reference,
@@ -754,7 +863,7 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "ref-vm",
-                    name: "虚拟内存 / 休眠文件",
+                    name: L10n.t("item.vm"),
                     summary: L10n.t("scan.vm_files"),
                     detail: "/private/var/vm",
                     section: .reference,
@@ -772,9 +881,9 @@ public struct Scanner: Sendable {
             items.append(
                 CleanupItem(
                     id: "ref-purgeable",
-                    name: "系统可清除空间（估算）",
+                    name: L10n.t("item.purgeable"),
                     summary: L10n.t("scan.purgeable"),
-                    detail: "来自卷容量 API",
+                    detail: L10n.t("detail.purgeable"),
                     section: .reference,
                     risk: .info,
                     kind: .infoOnly,
@@ -798,7 +907,7 @@ public struct Scanner: Sendable {
                     items.append(
                         CleanupItem(
                             id: "ref-user-\(name)",
-                            name: "其他用户：\(name)",
+                            name: L10n.t("item.other_user", name),
                             summary: L10n.t("scan.other_user"),
                             detail: userDir.path,
                             section: .reference,
@@ -891,5 +1000,39 @@ public struct Scanner: Sendable {
         }
 
         return results
+    }
+
+    private func deduplicated(_ items: [CleanupItem]) -> [CleanupItem] {
+        var claimed = Set<String>()
+        var result: [CleanupItem] = []
+
+        for item in items {
+            if item.urls.isEmpty {
+                result.append(item)
+                continue
+            }
+
+            let paths = item.urls.map { standardized($0) }
+            if paths.contains(where: { path in
+                claimed.contains(path) || claimed.contains(where: { path.hasPrefix($0 + "/") || $0.hasPrefix(path + "/") })
+            }) {
+                let remaining = item.urls.filter { url in
+                    let path = standardized(url)
+                    return !claimed.contains(path) && !claimed.contains(where: { path.hasPrefix($0 + "/") || $0.hasPrefix(path + "/") })
+                }
+                guard !remaining.isEmpty else { continue }
+                var trimmed = item
+                trimmed.urls = remaining
+                trimmed.bytes = Du.sizes(of: remaining).entries.reduce(0) { $0 + $1.bytes }
+                guard trimmed.bytes > 0 else { continue }
+                remaining.forEach { claimed.insert(standardized($0)) }
+                result.append(trimmed)
+                continue
+            }
+
+            paths.forEach { claimed.insert($0) }
+            result.append(item)
+        }
+        return result
     }
 }
